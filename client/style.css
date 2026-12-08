@@ -31,3 +31,15 @@ dd { margin: 4px 0 0; overflow-wrap: anywhere }
 [role="alert"] { color: #923428 }
 @media(max-width: 800px) { .company, .summary, .person { grid-template-columns: 1fr 1fr } }
 @media(max-width: 500px) { .company, .summary, .person { grid-template-columns: 1fr } nav a { padding: 10px; font-size: 14px } }
+
+.visa-company { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.visa-company input { max-width: 320px; }
+.visa-name-form { display: flex; align-items: center; gap: 6px; }
+.visa-name-form input { min-width: 0; margin: 0; }
+.visa-name-form button { padding: 8px 10px; }
+.visa-name { background: transparent; padding: 0; color: #243854; text-align: left; }
+.visa-name:hover { background: transparent; text-decoration: underline; }
+.visa-draft { display: inline-block; background: #f1ce57; color: #392e07; padding: 3px 10px; border-radius: 4px; }
+.visa-delete { margin-top: 8px; background: transparent; color: #993535; padding: 3px 0; }
+.visa-delete:hover { background: transparent; text-decoration: underline; }
+@media(max-width: 500px) { .visa-company { grid-template-columns: 1fr; } }

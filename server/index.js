@@ -12,7 +12,8 @@ const schema = new mongoose.Schema({
   company: requiredText,
   registration: requiredText,
   tin: requiredText,
-  applicant: requiredText
+  applicant: { type: String, trim: true, maxlength: 200, default: "" },
+  isDraft: { type: Boolean, default: false }
 }, { timestamps: true });
 const Request = mongoose.model("VisaRequest", schema);
 
@@ -32,6 +33,36 @@ app.use("/api/requests", (_req, res, next) => {
 app.get("/api/requests", async (_req, res) => {
   const records = await Request.find().sort({ createdAt: -1 }).lean();
   res.json(records);
+});
+
+app.post("/api/requests/draft", async (req, res) => {
+  const data = {};
+  for (const key of ["company", "registration", "tin"]) {
+    const value = req.body?.[key];
+    if (typeof value !== "string" || !value.trim() || value.trim().length > 200) {
+      return res.status(400).json({ error: "Enter company name, registration number and TIN." });
+    }
+    data[key] = value.trim();
+  }
+  const record = await Request.create({ ...data, applicant: "", isDraft: true });
+  res.status(201).json(record);
+});
+
+app.patch("/api/requests/:id", async (req, res) => {
+  if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+    return res.status(400).json({ error: "Invalid request ID." });
+  }
+  const value = req.body?.applicant;
+  if (typeof value !== "string" || !value.trim() || value.trim().length > 200) {
+    return res.status(400).json({ error: "Enter an applicant name (up to 200 characters)." });
+  }
+  const record = await Request.findByIdAndUpdate(
+    req.params.id,
+    { $set: { applicant: value.trim() } },
+    { new: true, runValidators: true }
+  );
+  if (!record) return res.status(404).json({ error: "This request no longer exists." });
+  res.json(record);
 });
 
 app.post("/api/requests", async (req, res) => {
