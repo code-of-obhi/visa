@@ -6,7 +6,10 @@ import MongoStore from "connect-mongo";
 import { rateLimit } from "express-rate-limit";
 
 const derive = promisify(scrypt);
-const admin = JSON.parse(fs.readFileSync(new URL("../.visa-admin.json", import.meta.url), "utf8"));
+const admin = JSON.parse(
+  process.env.VISA_ADMIN_CONFIG ||
+  fs.readFileSync(new URL("../.visa-admin.json", import.meta.url), "utf8")
+);
 const cookieName = "visa.sid";
 
 export function installAuth(app) {

@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "esbuild client/main.jsx --bundle --minify --outfile=public/app.js",
-    "start": "node --env-file=.env server/index.js",
-    "dev": "npm run build && npm start"
+    "start": "node server/index.js",
+    "dev": "npm run build && node --env-file=.env server/index.js"
   },
   "dependencies": {
     "connect-mongo": "^5.1.0",
