@@ -1,0 +1,23 @@
+{
+  "name": "visa-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild client/main.jsx --bundle --minify --outfile=public/app.js",
+    "start": "node --env-file=.env server/index.js",
+    "dev": "npm run build && npm start"
+  },
+  "dependencies": {
+    "connect-mongo": "^5.1.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^7.5.1",
+    "express-session": "^1.19.0",
+    "mongoose": "^8.24.12",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}
