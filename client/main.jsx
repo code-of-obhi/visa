@@ -3,6 +3,7 @@ import LoginGate from "./LoginGate.jsx";
 ﻿import React, { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import "./portal.css";
 
 const tabs = {
   home: "Home page",
@@ -29,7 +30,7 @@ function App({ logoutButton }) {
       <a key={key} href={"#" + key} aria-current={page === key ? "page" : undefined}>{label}</a>
     )}</nav>
     <main>
-      <h1>{page === "requests" ? "List of requests sent to date" : page === "delivery" ? "eDelivery" : tabs.submission}</h1>
+      <h1>{page === "delivery" ? "eDelivery" : "List of requests sent to date"}</h1>
       {page === "requests" ? <VisaWorkspace showForm={false}/> : page === "delivery" ? <section>No deliveries</section> :
         <VisaWorkspace/>}
     </main>

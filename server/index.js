@@ -13,6 +13,8 @@ const schema = new mongoose.Schema({
   registration: requiredText,
   tin: requiredText,
   applicant: { type: String, trim: true, maxlength: 200, default: "" },
+  submittedRequestId: { type: String, trim: true, maxlength: 100, default: "" },
+  visaRequestId: { type: String, trim: true, maxlength: 100, default: "" },
   isDraft: { type: Boolean, default: false }
 }, { timestamps: true });
 const Request = mongoose.model("VisaRequest", schema);
@@ -52,13 +54,22 @@ app.patch("/api/requests/:id", async (req, res) => {
   if (!mongoose.isObjectIdOrHexString(req.params.id)) {
     return res.status(400).json({ error: "Invalid request ID." });
   }
-  const value = req.body?.applicant;
-  if (typeof value !== "string" || !value.trim() || value.trim().length > 200) {
-    return res.status(400).json({ error: "Enter an applicant name (up to 200 characters)." });
+  const changes = {};
+  const limits = { applicant: 200, submittedRequestId: 100, visaRequestId: 100 };
+  for (const [field, limit] of Object.entries(limits)) {
+    if (!Object.hasOwn(req.body || {}, field)) continue;
+    const value = req.body[field];
+    if (typeof value !== "string" || value.trim().length > limit) {
+      return res.status(400).json({ error: "Invalid value for " + field + "." });
+    }
+    changes[field] = value.trim();
+  }
+  if (!Object.keys(changes).length) {
+    return res.status(400).json({ error: "No fields supplied." });
   }
   const record = await Request.findByIdAndUpdate(
     req.params.id,
-    { $set: { applicant: value.trim() } },
+    { $set: changes },
     { new: true, runValidators: true }
   );
   if (!record) return res.status(404).json({ error: "This request no longer exists." });

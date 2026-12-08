@@ -27,6 +27,12 @@ function Detail({ label, children }) {
 
 function ApplicantRow({ row, onUpdate, onDelete }) {
   const [name, setName] = useState(row.applicant || "");
+  const [submittedId, setSubmittedId] = useState(row.submittedRequestId || "");
+  const [visaId, setVisaId] = useState(row.visaRequestId || "");
+  const formId = "applicant-edit-" + row._id;
+  const changed = name.trim() !== (row.applicant || "") ||
+    submittedId.trim() !== (row.submittedRequestId || "") ||
+    visaId.trim() !== (row.visaRequestId || "");
   const [editing, setEditing] = useState(!row.applicant);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -34,17 +40,23 @@ function ApplicantRow({ row, onUpdate, onDelete }) {
   async function save(event) {
     event.preventDefault();
     const applicant = name.trim();
-    if (!applicant || busy) return;
+    if (!changed || busy) return;
     setBusy(true);
     setError("");
     try {
       const updated = await requestApi("/" + row._id, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ applicant })
+        body: JSON.stringify({
+          ...(applicant !== (row.applicant || "") && { applicant }),
+          ...(submittedId.trim() !== (row.submittedRequestId || "") && { submittedRequestId: submittedId.trim() }),
+          ...(visaId.trim() !== (row.visaRequestId || "") && { visaRequestId: visaId.trim() })
+        })
       });
       onUpdate(updated);
-      setName(updated.applicant);
+      setName(updated.applicant || "");
+      setSubmittedId(updated.submittedRequestId || "");
+      setVisaId(updated.visaRequestId || "");
       setEditing(false);
     } catch (err) {
       setError(err.message);
@@ -68,16 +80,26 @@ function ApplicantRow({ row, onUpdate, onDelete }) {
 
   return <div className="visa-applicant">
     <dl className="person">
-      <Detail label="Submitted request ID">{row._id}</Detail>
-      <Detail label="Visa request ID">{row.visaRequestId || "—"}</Detail>
+      <Detail label="Submitted request ID">
+        {editing ? <input form={formId} aria-label="Submitted request ID"
+          type="text" value={submittedId} maxLength={100} disabled={busy}
+          onChange={event => setSubmittedId(event.target.value)} />
+          : (row.submittedRequestId || "—")}
+      </Detail>
+      <Detail label="Visa request ID">
+        {editing ? <input form={formId} aria-label="Visa request ID"
+          type="text" value={visaId} maxLength={100} disabled={busy}
+          onChange={event => setVisaId(event.target.value)} />
+          : (row.visaRequestId || "—")}
+      </Detail>
       <Detail label="First and last name">
-        {editing ? <form onSubmit={save} className="visa-name-form">
+        {editing ? <form id={formId} onSubmit={save} className="visa-name-form">
           <input aria-label="First and last name" value={name} maxLength={200}
-            onChange={event => setName(event.target.value)} required />
-          <button disabled={busy || !name.trim()}>Save</button>
+            onChange={event => setName(event.target.value)} disabled={busy} />
+          <button disabled={busy || !changed}>Save</button>
         </form> : <button type="button" className="visa-name"
-          title="Edit applicant name" onClick={() => setEditing(true)}>
-          {row.applicant}
+          title="Edit name and request IDs" onClick={() => setEditing(true)}>
+          {row.applicant || "Edit"}
         </button>}
       </Detail>
       <Detail label="Status">
